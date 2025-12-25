@@ -1,0 +1,21 @@
+#pragma once
+#include <string>
+#include <vector>
+
+enum class Token {
+    LEFTBRACE,
+    RIGHTBRACE,
+    STRING,
+    STRING_OPENER,
+    INVALID
+};
+
+class Tokenizer {
+public:
+    Tokenizer(const std::string& str);
+    void stringParse();
+
+    const std::string& source;
+    std::string::const_iterator it;
+    std::vector<Token> tokens;
+};
