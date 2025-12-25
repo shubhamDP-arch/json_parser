@@ -30,6 +30,15 @@ Tokenizer::Tokenizer(const std::string& str)
                 tokens.push_back(Token::STRING);
                 tokens.push_back(Token::STRING_OPENER);
                 break;
+            case ':':
+                tokens.push_back(Token::COLON);
+                ++it;
+                break;
+
+            case ',':
+                tokens.push_back(Token::COMMA);
+                ++it;
+                break;
 
             default:
                 tokens.push_back(Token::INVALID);

@@ -8,13 +8,75 @@
 Parser::Parser(std::unique_ptr<Tokenizer> tokenizer)
     : tokenizer(std::move(tokenizer))
 {
-    auto token_iter = this->tokenizer->tokens.begin();
-    if(*token_iter != Token::LEFTBRACE){
-        throw (InvalidJsonException(*token_iter));
+    it = this->tokenizer->tokens.begin();
+    parseJson();
+
+    if (it != this->tokenizer->tokens.end()) {
+        throw InvalidJsonException(*it);
     }
-    ++token_iter;
-    if(*token_iter != Token::RIGHTBRACE){
-        throw (InvalidJsonException(*token_iter));
-    }
-    std::cout<<"The given string is can be parsed to json"<<"\n";
+
+    std::cout << "Valid JSON (recursive descent)\n";
 }
+
+Token Parser::lookahead() const {
+    if (it == tokenizer->tokens.end()) {
+        return Token::INVALID;
+    }
+    return *it;
+}
+
+void Parser::match(Token t) {
+    if (lookahead() != t) {
+        throw InvalidJsonException(lookahead());
+    }
+    ++it;
+}
+
+void Parser::parseJson(){ // json->obj
+    parseObject();
+}
+
+void Parser::parseObject(){ // obj->LEFTBRACE obj_tail
+    match(Token::LEFTBRACE);
+    parseObjectTail();
+
+}
+
+void Parser::parseObjectTail(){ // obj_tail -> RIGHTBRACE | strings RIGHTBRACE
+    if(lookahead() == Token::RIGHTBRACE){
+        match(Token::RIGHTBRACE);
+        return;
+    }
+    if(lookahead() == Token::STRING_OPENER){
+        parseMembers();
+        match(Token::RIGHTBRACE);
+        return;
+    }
+    throw InvalidJsonException(lookahead());
+}
+void Parser::parseMembers(){ // parsemembers -> parseMember parseMembersTail
+    parseMember();
+    parseMembersTail();
+}
+
+void Parser::parseMembersTail(){
+    if(lookahead() == Token::COMMA){
+        match(Token::COMMA);
+        parseMember();
+        parseMembersTail();
+    }
+    //epsilon
+}
+
+void Parser::parseMember(){ // member -> string COLON string
+    parseString();
+    match(Token::COLON);
+    parseString();
+}
+
+void Parser::parseString(){ //string -> STRING_OPENER STRING STRING_OPENER
+    match(Token::STRING_OPENER);
+    match(Token::STRING);
+    match(Token::STRING_OPENER);
+}
+

@@ -7,6 +7,8 @@ enum class Token {
     RIGHTBRACE,
     STRING,
     STRING_OPENER,
+    COLON,
+    COMMA,
     INVALID
 };
 
