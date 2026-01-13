@@ -1,4 +1,5 @@
 #pragma once
+#include <cstddef>
 #include <string>
 #include <vector>
 
@@ -9,6 +10,12 @@ enum class Token {
     STRING_OPENER,
     COLON,
     COMMA,
+    INTEGER,
+    TRUE,
+    FALSE,
+    NILL,
+    LEFTBRACKET,
+    RIGHTBRACKET,
     INVALID
 };
 
@@ -20,4 +27,5 @@ public:
     const std::string& source;
     std::string::const_iterator it;
     std::vector<Token> tokens;
+    static bool isAllDigits(const std::string& str);
 };
